@@ -1,706 +1,469 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>해외 원자력 규제동향 분석 및 원전 인허가 지원 플랫폼</title>
+<style id="regulation-portal-design">
+  /* 색상은 여기에서 바꿀 수 있습니다. */
+  :root {
+    --navy: #102c4a;
+    --deep-blue: #103c65;
+    --sea: #006e78;
+    --ice: #eaf4f5;
+    --paper: #ffffff;
+    --canvas: #f3f6f8;
+    --text: #192e40;
+    --secondary: #4c6372;
+    --rule: #d2dde3;
+    --ink: var(--text);
+    --green: var(--sea);
+    --line: var(--rule);
+    --muted: var(--secondary);
+    --pale: var(--ice);
+  }
 
-  <style>
-    :root {
-      --ink: #19352f;
-      --green: #155d50;
-      --pale: #edf5f1;
-      --line: #cfdbd5;
-      --muted: #50665b;
+  body {
+    margin: 0;
+    color: var(--text);
+    background: var(--canvas);
+    font-family: "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+
+  /* 표지: 오른쪽 등고선 무늬는 CSS로 그려 외부 이미지가 필요 없습니다. */
+  body > header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 32px max(24px, calc((100% - 1280px) / 2)) 36px;
+    color: white;
+    background: linear-gradient(108deg, #102a48 12%, #124e70 75%, #166a79);
+    border-top: 5px solid #64ceca;
+  }
+
+  body > header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: -65% -15% -85% 52%;
+    transform: rotate(-19deg);
+    background: repeating-radial-gradient(
+      ellipse at 69% 55%,
+      transparent 0 20px,
+      rgba(167, 229, 228, 0.32) 21px,
+      transparent 23px 39px
+    );
+  }
+
+  body > header small {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 2px 10px;
+    border: 1px solid #83b4bd;
+    border-radius: 3px;
+    color: #e1f6f5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  body > header h1 {
+    max-width: 880px;
+    margin: 0 0 12px;
+    color: white;
+    font-size: clamp(28px, 3.3vw, 46px);
+    font-weight: 750;
+    line-height: 1.27;
+    letter-spacing: -0.055em;
+  }
+
+  body > header p {
+    margin: 0;
+    color: #d4e8ed;
+    font-size: 14px;
+  }
+
+  main {
+    max-width: 1328px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+  }
+
+  main > h2 {
+    margin: 0 0 9px;
+    color: var(--secondary);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* 기관 선택: 다섯 칸을 하나의 주 메뉴로 묶습니다. */
+  #role-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #b7c9d2;
+    border-radius: 8px;
+    background: white;
+  }
+
+  #role-list button {
+    position: relative;
+    min-height: 80px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 0;
+    border-inline-end: 1px solid var(--rule);
+    background: white;
+    color: var(--navy);
+    text-align: left;
+  }
+
+  #role-list button:last-child { border-inline-end: 0; }
+
+  #role-list button small {
+    display: block;
+    margin: 0 0 3px;
+    color: #5b707d;
+    font-size: 12px;
+  }
+
+  #role-list button strong {
+    display: block;
+    font-size: clamp(15px, 1.45vw, 19px);
+    letter-spacing: -0.055em;
+    line-height: 1.4;
+  }
+
+  #role-list button:hover { background: #eef5f8; }
+
+  #role-list button[aria-pressed="true"] {
+    background: var(--deep-blue);
+    color: white;
+    box-shadow: inset 0 -4px #64d3c7;
+  }
+
+  #role-list button[aria-pressed="true"] small { color: #bce5e8; }
+
+  #role-list button:focus-visible {
+    outline: 3px solid #e7a635;
+    outline-offset: -4px;
+    z-index: 1;
+  }
+
+  /* 업무 화면 */
+  #workspace > h2 {
+    margin: 30px 0 5px;
+    color: var(--navy);
+    font-size: clamp(25px, 2.3vw, 32px);
+    line-height: 1.35;
+    letter-spacing: -0.055em;
+  }
+
+  #workspace > p {
+    margin: 0 0 16px;
+    color: var(--secondary);
+    font-size: 14px;
+  }
+
+  .panel, article {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+    box-shadow: none;
+  }
+
+  /* 조회 조건 */
+  .panel.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 18px;
+    border-top: 3px solid #728d9f;
+    background: #fdfefe;
+  }
+
+  .filters label {
+    flex: 1 1 125px;
+    min-width: 0;
+    gap: 5px;
+    color: #354e60;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .filters select, .filters input {
+    width: 100%;
+    min-height: 42px;
+    padding: 7px 9px;
+    border: 1px solid #b6c7d0;
+    border-radius: 4px;
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .filters button {
+    min-height: 42px;
+    padding: 7px 16px;
+    border: 1px solid #526f82;
+    border-radius: 4px;
+    background: #edf2f5;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* 일간·주간 브리핑 */
+  #results > .briefing {
+    display: grid;
+    grid-template-columns: 155px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
+    margin: 17px 0 24px;
+    padding: 0;
+    border: 1px solid #b8d2d8;
+    border-radius: 7px;
+    background: #ecf5f5;
+  }
+
+  #results > .briefing > strong {
+    display: flex;
+    align-items: center;
+    padding: 16px 18px;
+    background: #0f5365;
+    color: white;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  #results > .briefing > p {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 14px 18px;
+    color: #20424e;
+    font-size: 14px;
+  }
+
+  #results > .briefing > p + p {
+    border-inline-start: 1px solid #bdd4da;
+  }
+
+  .brief-label {
+    color: #00636c;
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  /* 많은 문서를 읽기 위한 목록: 발행정보 / 제목·요약 */
+  #results > h3 {
+    margin: 0;
+    padding: 0 0 10px;
+    border-bottom: 3px solid var(--navy);
+    color: var(--navy);
+    font-size: 21px;
+    letter-spacing: -0.04em;
+  }
+
+  #results > article {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 3px;
+    margin: 0;
+    padding: 17px 20px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: white;
+  }
+
+  #results > article:hover { background: #fbfdfe; }
+
+  #results > article > .meta {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: start;
+    color: var(--secondary);
+    font-size: 12px;
+  }
+
+  .doc-date {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--deep-blue);
+    font-size: 16px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #results > article > :not(.meta) { grid-column: 2; }
+
+  #results > article > h3 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 18px;
+    letter-spacing: -0.035em;
+  }
+
+  #results > article > p {
+    margin: 2px 0;
+    color: #405462;
+    font-size: 14px;
+  }
+
+  details { border-color: var(--rule); }
+
+  #results article details {
+    margin: 3px 0 0;
+    padding: 2px 0 0;
+    border: 0;
+  }
+
+  summary, a { color: #075e71; }
+
+  #results article summary {
+    width: fit-content;
+    font-size: 13px;
+  }
+
+  blockquote {
+    margin: 10px 0;
+    border-left: 3px solid #5093a3;
+    background: #f0f5f8;
+    color: #334e60;
+  }
+
+  #workspace > details {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: white;
+  }
+
+  /* 기타 기업: 준비사항을 먼저 읽고 법령·문의 창구로 이어집니다. */
+  .guide-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .guide-layout > .panel {
+    min-width: 0;
+    margin: 0;
+    padding: 20px 22px;
+  }
+
+  .guide-layout > .panel:first-child {
+    grid-column: 1 / -1;
+    border-top: 4px solid var(--sea);
+  }
+
+  .guide-layout h3 { color: var(--navy); }
+  .guide-layout .briefing { background: var(--ice); }
+  .guide-layout li { padding: 2px 0; }
+
+  @media (max-width: 900px) {
+    #role-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #role-list button { border-bottom: 1px solid var(--rule); }
+    #results > .briefing { grid-template-columns: 125px 1fr 1fr; }
+    #results > article { grid-template-columns: 135px minmax(0, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    body > header { padding: 23px 16px; }
+    body > header h1 { font-size: 26px; }
+    body > header p { font-size: 12px; }
+    main { padding: 16px 12px 44px; }
+
+    #role-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #role-list button { min-height: 64px; padding: 10px 12px; }
+    #role-list button:last-child { grid-column: 1 / -1; }
+
+    .panel.filters { padding: 12px; gap: 8px; }
+    .filters label { flex: 1 1 calc(50% - 8px); width: auto; }
+    .filters button { flex: 1 1 100%; }
+
+    #results > .briefing { grid-template-columns: 1fr; }
+    #results > .briefing > strong { padding: 8px 12px; }
+    #results > .briefing > p { padding: 10px 12px; }
+    #results > .briefing > p + p {
+      border-inline-start: 0;
+      border-top: 1px solid #bdd4da;
     }
 
-    * { box-sizing: border-box; }
+    #results > article { display: block; padding: 14px 12px; }
+    #results > article > .meta { margin-bottom: 5px; }
+    .doc-date { display: inline; margin-right: 8px; font-size: 13px; }
+    .guide-layout { grid-template-columns: 1fr; }
+    .guide-layout > .panel { padding: 15px; }
+  }
+</style>
 
-    body {
-      margin: 0;
-      background: #f5f7f5;
-      color: var(--ink);
-      font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
-      line-height: 1.65;
-      word-break: keep-all;
-    }
+<script>
+  /* 기존 필터가 목록을 새로 그릴 때도 날짜와 브리핑 형식을 적용합니다. */
+  document.addEventListener("DOMContentLoaded", function () {
+    const workspace = document.getElementById("workspace");
+    if (!workspace) return;
 
-    header {
-      background: #153e35;
-      color: white;
-      padding: 32px max(20px, calc((100% - 1140px) / 2));
-    }
-
-    header h1 {
-      margin: 4px 0 12px;
-      font-size: clamp(25px, 3.4vw, 40px);
-      line-height: 1.35;
-    }
-
-    header p { color: #d4e7dd; margin: 0; }
-    header small { color: #d4e7dd; }
-
-    main {
-      max-width: 1180px;
-      margin: auto;
-      padding: 20px 20px 60px;
-    }
-
-    h2, h3, h4 { line-height: 1.4; }
-    h2 { margin: 26px 0 12px; }
-    h3 { margin: 8px 0 10px; }
-    p { margin: 7px 0; }
-    a { color: #075f52; }
-
-    .role-list {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    button, select, input {
-      font: inherit;
-      color: var(--ink);
-      background: white;
-      border: 1px solid #a9bdb1;
-      border-radius: 6px;
-      padding: 8px 10px;
-    }
-
-    button, select, summary { cursor: pointer; }
-
-    .role-list button {
-      text-align: left;
-      padding: 12px;
-    }
-
-    .role-list button[aria-pressed="true"] {
-      background: var(--green);
-      border-color: var(--green);
-      color: white;
-    }
-
-    .role-list small, .role-list strong { display: block; }
-    .role-list small { margin-bottom: 3px; }
-
-    button:focus-visible, select:focus-visible,
-    input:focus-visible, summary:focus-visible, a:focus-visible {
-      outline: 3px solid #bb771f;
-      outline-offset: 3px;
-    }
-
-    .panel, article {
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 18px 22px;
-      margin: 14px 0;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: end;
-      gap: 10px;
-    }
-
-    label {
-      display: grid;
-      gap: 4px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .meta, .note { color: var(--muted); font-size: 14px; }
-
-    .briefing {
-      padding: 14px 18px;
-      background: var(--pale);
-      border-left: 4px solid var(--green);
-      margin: 16px 0;
-    }
-
-    details {
-      border-top: 1px solid var(--line);
-      margin-top: 12px;
-      padding-top: 10px;
-    }
-
-    summary { font-weight: 700; }
-
-    blockquote {
-      margin: 12px 0;
-      padding: 12px 16px;
-      background: #f5f7f5;
-      border-left: 3px solid #8aa898;
-    }
-
-    li + li { margin-top: 6px; }
-
-    @media (max-width: 850px) {
-      .role-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 600px) {
-      main { padding: 12px 12px 40px; }
-      .role-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .panel, article { padding: 14px; }
-      .filters label { width: 100%; }
-      select, input { width: 100%; }
-    }
-  </style>
-</head>
-
-<body>
-  <header>
-    <small>공개 시연판</small>
-    <h1>해외 원자력 규제동향 분석 및<br>원전 인허가 지원 플랫폼</h1>
-    <p>문서, 발표일, 기업 제출 이력은 기능 설명을 위해 작성한 예시입니다.</p>
-  </header>
-
-  <main>
-    <h2>사용자 유형</h2>
-    <nav class="role-list" id="role-list" aria-label="사용자 유형"></nav>
-    <div id="workspace"></div>
-  </main>
-
-  <script>
-    "use strict";
-
-    // 1. 사용자와 기관 정보
-    const roles = [
-      ["규제기관", "원자력안전위원회", "국·과별 해외 규제동향"],
-      ["규제전문기관", "한국원자력안전기술원", "안전심사·검사 기술자료"],
-      ["규제전문기관", "한국원자력통제기술원", "핵비확산·핵안보 규제동향"],
-      ["사업자", "한국수력원자력", "국가별 규제 변화와 해외 사업자 대응"],
-      ["사업자", "기타 기업", "신규 원전·SMR 사업자 인허가 길잡이"]
-    ];
-
-    // 첨부한 조직표 기준. 자료와 관련된 부서는 시연용으로 배정했습니다.
-    const bureaus = {
-      "안전정책국": [
-        "안전정책과", "원자력안전과", "원자력심사과",
-        "안전기준과", "소형모듈원자로안전과", "비경수원자로심사과"
-      ],
-      "방사선방재국": [
-        "방사선안전과", "생활방사선안전과", "방사성폐기물안전과",
-        "방재환경과", "원자력통제과", "원자력안보팀"
-      ]
-    };
-
-    // 순서: 국가, 기관명, 자료의 성격, 공식 홈페이지
-    const agencies = {
-      NRC:  ["미국", "원자력규제위원회", "민간 원자력 규제", "https://www.nrc.gov/"],
-      DOE:  ["미국", "에너지부", "에너지 정책·연구개발", "https://www.energy.gov/"],
-      CNSC: ["캐나다", "원자력안전위원회", "원자력 규제", "https://www.cnsc-ccsn.gc.ca/"],
-      ONR:  ["영국", "원자력규제청", "원자력 규제", "https://www.onr.org.uk/"],
-      ASNO: ["호주", "안전조치·비확산청", "안전조치·비확산", "https://www.dfat.gov.au/international-relations/global-security/asno/about-us"],
-      NRA:  ["일본", "원자력규제위원회", "원자력 규제", "https://www.nra.go.jp/"],
-      IAEA: ["국제기구", "국제원자력기구", "국제 기준·지침", "https://www.iaea.org/"],
-      NEA:  ["국제기구", "OECD 원자력기구", "정책·기술 협력", "https://www.oecd-nea.org/"],
-      EC:   ["유럽연합", "유럽연합 집행위원회", "공동체 정책·제도", "https://commission.europa.eu/"]
-    };
-
-    // 2. 해외 규제자료
-    // 한 줄에 문서 한 건입니다. 날짜는 YYYY-MM-DD로 입력합니다.
-    // 날짜, 기관, 관련 과, KINS 업무, KINAC 분야, 제목, 한국어 요약, 모의 원문
-    const documents = [
-      [
-        "2026-12-10", "NRC", "소형모듈원자로안전과", "SMR 설계심사", "",
-        "SMR 사전협의에서 설계 확정 범위를 어떻게 표시할까?",
-        "설계가 확정된 부분과 추후 협의가 필요한 부분을 나누어 제출하는 사례입니다.",
-        "Applicants may identify mature design features separately from topics reserved for later discussion."
-      ],
-      [
-        "2026-12-10", "IAEA", "원자력안보팀", "", "핵안보/사이버보안",
-        "사이버보안 교육계획과 이수기록의 연계",
-        "검토자가 계획된 교육과 실제 이수기록을 대조할 수 있도록 기록 방식을 정리한 사례입니다.",
-        "The review considers how the training plan is linked to records of completed training."
-      ],
-      [
-        "2026-12-09", "CNSC", "원자력심사과", "인허가 심사", "",
-        "심사 질의와 신청서 수정 위치를 연결하는 방법",
-        "질의번호, 답변 요지, 개정된 신청서의 절 번호를 하나의 대조표로 제출하는 사례입니다.",
-        "The response identifies the revised section of the application for each review question."
-      ],
-      [
-        "2026-12-08", "ASNO", "원자력통제과", "", "안전조치",
-        "핵물질 계량관리 보고 양식의 적용 기간 표시",
-        "보고 양식 개정 시 어느 보고 기간부터 새 양식을 쓰는지 구분하는 사례입니다.",
-        "The revised reporting template identifies the reporting period on its cover sheet."
-      ],
-      [
-        "2026-12-07", "ONR", "원자력안보팀", "", "핵안보/물리적방호",
-        "물리적방호 계획의 변경·승인 이력 검토",
-        "방호계획의 변경 사유, 승인 일자와 검토 기록을 연결하는 문서관리 사례입니다.",
-        "The record links each plan revision to its reason and approval date."
-      ],
-      [
-        "2026-12-05", "NRA", "방재환경과", "방사선 비상대응", "",
-        "방재훈련 후속조치의 책임과 일정 관리",
-        "훈련에서 확인한 개선사항별로 담당 조직과 완료 예정일을 기록합니다.",
-        "訓練後の改善事項について担当部署と完了予定日を記録する。"
-      ],
-      [
-        "2026-12-03", "DOE", "비경수원자로심사과", "비경수로 기술", "",
-        "비경수로 실증 연구자료의 적용 범위",
-        "실증 조건과 자료의 한계를 함께 기술하는 연구 사례입니다. 자료 성격은 정책·연구개발입니다.",
-        "The research summary identifies the scope and limitations of the demonstration data."
-      ],
-      [
-        "2026-11-25", "NRC", "원자력안전과", "가동원전 검사", "",
-        "가동원전 검사 지적사항과 후속 검토 일정",
-        "검사에서 확인된 사항을 후속 검토 일정 및 완료 근거와 연결합니다.",
-        "The inspection record includes the planned follow-up review date."
-      ],
-      [
-        "2026-11-18", "EC", "원자력통제과", "", "수출입통제",
-        "수출허가 신청자료 개정안 의견수렴",
-        "신·구 신청서의 차이와 의견제출 기간을 함께 보여주는 사례입니다.",
-        "The consultation package compares the draft and existing forms."
-      ],
-      [
-        "2026-10-12", "IAEA", "방사선안전과", "방사선 이용안전", "",
-        "방사선원 인수인계 문서의 기록 항목",
-        "방사선원 인수인계 시 두 기관이 확인할 기록 항목을 정리합니다.",
-        "The example lists the fields used to document source transfers."
-      ],
-      [
-        "2026-09-03", "NEA", "안전정책과", "안전정책", "",
-        "국가별 신형로 사전협의 제도 비교",
-        "사전협의의 목적, 참여 주체, 협의 후 남는 문서를 비교하는 조사 사례입니다.",
-        "The survey distinguishes the objectives and outputs of early engagement."
-      ],
-      [
-        "2026-07-16", "CNSC", "방사성폐기물안전과", "폐기물 안전", "",
-        "방사성폐기물 관리계획의 개정 이력",
-        "관리계획의 변경 항목과 변경 사유를 대조해 검토합니다.",
-        "The submission identifies revisions to the waste management plan."
-      ],
-      [
-        "2025-12-10", "IAEA", "원자력통제과", "", "핵비확산",
-        "비확산 제도 이행자료의 연차별 검토",
-        "연차보고 자료별로 어느 기간을 대상으로 작성했는지 명시하는 사례입니다.",
-        "The annual review specifies the period covered by each submission."
-      ],
-      [
-        "2025-11-17", "NRA", "생활방사선안전과", "생활방사선", "",
-        "생활환경 방사선 조사결과 공표",
-        "조사 대상과 측정 기간을 구분해 결과를 제시합니다.",
-        "調査対象と測定期間を区別して公表する。"
-      ],
-      [
-        "2025-08-21", "ONR", "안전기준과", "구조·부지 평가", "",
-        "부지 평가의 가정과 참조 근거 추적",
-        "평가에 사용한 주요 가정을 해당 가정의 근거자료와 연결합니다.",
-        "The assessment links each assumption to a supporting reference."
-      ]
-    ].map(([date, agency, department, kins, kinac, title, summary, original]) => ({
-      date, agency, department, kins, kinac, title, summary, original
-    }));
-
-    // 3. 한수원 화면에서 볼 해외 사업자 대응 사례
-    // 각 이력: 날짜, 주체, 문서명, 내용
-    const cases = [
-      {
-        agency: "NRC",
-        company: "가상 설계사 A",
-        subject: "SMR 사전협의 자료의 범위 조정",
-        events: [
-          ["2026-12-07", "기관 검토", "협의 의제 초안", "설계 성숙도별로 협의 의제를 나누도록 제안했습니다."],
-          ["2026-12-09", "기업 제출", "설계 개요서 수정본", "설계 확정 사항과 미결 사항을 별도 표로 정리해 제출했습니다."],
-          ["2026-12-10", "기관 회신", "후속 질의 목록", "다음 협의에서 확인할 항목과 추가 자료의 범위를 제시했습니다."]
-        ]
-      },
-      {
-        agency: "CNSC",
-        company: "가상 사업자 B",
-        subject: "심사 질의와 개정 신청서의 연계",
-        events: [
-          ["2026-11-25", "기관 검토", "검토 질의서", "질의별로 변경된 신청서의 위치를 표시하도록 요청했습니다."],
-          ["2026-12-09", "기업 제출", "질의응답 대조표", "질의번호별로 답변, 수정 절, 보완자료를 연결했습니다."]
-        ]
-      },
-      {
-        agency: "ONR",
-        company: "가상 운영사 C",
-        subject: "방호계획 개정 이력의 문서화",
-        events: [
-          ["2025-12-10", "기관 검토", "검토 의견서", "이전 개정 내역에 대한 설명을 요청했습니다."],
-          ["2026-12-07", "기업 제출", "변경관리 설명서", "개정 사유와 승인 이력을 보완했습니다."]
-        ]
-      }
-    ];
-
-    // 4. 신규 사업자 안내
-    const designs = {
-      "대형원전": "참조 발전소와 비교해 부지 조건, 설계 차이, 사업 주체를 정리합니다.",
-      "SMR": "계획 모듈 수, 모듈 간 공용설비, 설계 확정 범위와 미결 사항을 정리합니다.",
-      "AR": "냉각재·연료 형태와 참조 설계의 차이를 정리하고, 기존 기준의 적용 여부를 물어볼 항목을 작성합니다."
-    };
-
-    const stages = {
-      "사업 구상": [
-        "누가 어떤 사업을 수행하는지 정리합니다.",
-        "설계 개발사, 건설 주체, 운영 예정 주체와 대상 국가를 구분하세요.",
-        "사업 개요서"
-      ],
-      "설계·사전협의": [
-        "사전협의에서 확인할 질문을 정리합니다.",
-        "설계 설명, 기술 근거, 미결 사항을 나누고 각 질문에 해당 자료를 연결하세요.",
-        "설계 개요서 및 사전질의 목록"
-      ],
-      "건설 준비": [
-        "부지 자료와 건설 준비자료의 확보 수준을 점검합니다.",
-        "준비한 자료, 추가로 확인할 사항, 작성 주체와 목표 일정을 정리하세요.",
-        "부지·건설 준비자료 목록"
-      ],
-      "운영 준비": [
-        "운영조직과 기록관리 준비 상태를 점검합니다.",
-        "운영 인력, 교육계획, 절차서 및 기록관리 자료의 준비 수준을 정리하세요.",
-        "운영 준비 점검표"
-      ]
-    };
-
-    const contacts = [
-      ["원자력안전위원회", "인허가 절차·소관 부서", "https://www.nssc.go.kr/"],
-      ["한국원자력안전기술원", "안전심사 자료·기술 질의", "https://www.kins.re.kr/"],
-      ["한국원자력통제기술원", "안전조치·핵안보·수출입통제", "https://www.kinac.re.kr/"]
-    ];
-
-    // 5. 공통 화면 도구
-    const get = id => document.getElementById(id);
-    const unique = items => [...new Set(items.filter(Boolean))];
-    const all = "전체";
-    const sampleDate = "2026-12-10";
-    let activeRole = 0;
-
-    function element(tag, text, className) {
-      const node = document.createElement(tag);
-      if (text !== undefined) node.textContent = text;
-      if (className) node.className = className;
-      return node;
-    }
-
-    function officialLink(url, text) {
-      const anchor = element("a", text + " ↗");
-      anchor.href = url;
-      anchor.target = "_blank";
-      anchor.rel = "noopener noreferrer";
-      return anchor;
-    }
-
-    function setOptions(select, items) {
-      select.replaceChildren(...items.map(item => new Option(item, item)));
-    }
-
-    function dropdown(id, labelText, items) {
-      const label = element("label", labelText);
-      const select = element("select");
-      select.id = id;
-      setOptions(select, items);
-      label.append(select);
-      return label;
-    }
-
-    function detailsBox(title) {
-      const box = element("details");
-      box.append(element("summary", title));
-      return box;
-    }
-
-    function matches(id, value) {
-      const control = get(id);
-      return !control || control.value === all || control.value === value;
-    }
-
-    function startOfWeek(day) {
-      const date = new Date(day + "T00:00:00Z");
-      const daysSinceMonday = (date.getUTCDay() + 6) % 7;
-      date.setUTCDate(date.getUTCDate() - daysSinceMonday);
-      return date.toISOString().slice(0, 10);
-    }
-
-    function inPeriod(date, period, day) {
-      if (period === all) return true;
-      if (!day || date > day) return false;
-      if (period === "일간") return date === day;
-      if (period === "주간") return date >= startOfWeek(day);
-      if (period === "월간") return date.slice(0, 7) === day.slice(0, 7);
-      return date.slice(0, 4) === day.slice(0, 4);
-    }
-
-    function agencyDirectory() {
-      const box = detailsBox("국가별 기관과 공식 홈페이지");
-      for (const [code, [country, name, purpose, url]] of Object.entries(agencies)) {
-        const line = element("p");
-        line.append(country + " · ", officialLink(url, code + " " + name), " · " + purpose);
-        box.append(line);
-      }
-      return box;
-    }
-
-    // 6. 사용자 유형 선택
-    function openRole(index) {
-      activeRole = index;
-
-      for (const [i, button] of [...get("role-list").children].entries()) {
-        button.setAttribute("aria-pressed", String(i === index));
-      }
-
-      const workspace = get("workspace");
-      workspace.replaceChildren(element("h2", roles[index][2]));
-
-      if (index === 4) {
-        showBusinessGuide(workspace);
-        return;
-      }
-
-      const notes = [
-        "국과 과·팀을 선택하면 해당 업무에 배정한 해외 자료를 확인할 수 있습니다.",
-        "업무 분야별 시연 분류입니다. KINS 공식 부서명은 확인 후 연결할 수 있습니다.",
-        "핵안보를 선택하면 사이버보안과 물리적방호 자료를 함께 조회합니다.",
-        "규제기관의 요청, 해외 기업의 제출 문서와 후속 질의를 날짜별로 살펴봅니다."
-      ];
-      workspace.append(element("p", notes[index]));
-
-      const filters = element("section", undefined, "panel filters");
-
-      if (index === 0) {
-        filters.append(
-          dropdown("bureau", "국", [all, ...Object.keys(bureaus)]),
-          dropdown("department", "관련 과·팀", [all, ...Object.values(bureaus).flat()])
-        );
-      }
-
-      if (index === 1) {
-        filters.append(dropdown("kins", "관련 업무", [
-          all, ...unique(documents.map(doc => doc.kins))
-        ]));
-      }
-
-      if (index === 2) {
-        filters.append(dropdown("kinac", "관심 분야", [
-          all, "핵비확산", "안전조치", "핵안보", "사이버보안", "물리적방호", "수출입통제"
-        ]));
-      }
-
-      filters.append(
-        dropdown("country", "국가·기구", [all, ...unique(Object.values(agencies).map(a => a[0]))]),
-        dropdown("agency", "관련 기관", [all, ...Object.keys(agencies)]),
-        dropdown("period", "조회 기간", [all, "일간", "주간", "월간", "연간"])
+    function formatWorkspace() {
+      const briefingLines = workspace.querySelectorAll(
+        "#results > .briefing > p"
       );
 
-      const dateLabel = element("label", "조회 기준일");
-      const day = element("input");
-      day.id = "day";
-      day.type = "date";
-      day.value = sampleDate;
-      dateLabel.append(day);
+      for (const line of briefingLines) {
+        if (line.querySelector(".brief-label")) continue;
 
-      const reset = element("button", "초기화");
-      reset.type = "button";
-      reset.onclick = () => openRole(index);
-      filters.append(dateLabel, reset);
+        const text = line.textContent;
+        const divider = text.indexOf(" · ");
+        if (divider < 0) continue;
 
-      const results = element("div");
-      results.id = "results";
-      workspace.append(filters, results, agencyDirectory());
+        const label = document.createElement("span");
+        label.className = "brief-label";
+        label.textContent = text.slice(0, divider);
 
-      filters.onchange = event => {
-        if (event.target.id === "bureau") {
-          const departments = bureaus[event.target.value] || Object.values(bureaus).flat();
-          setOptions(get("department"), [all, ...departments]);
-        }
-        if (event.target.id === "country") {
-          const codes = Object.keys(agencies).filter(code => matches("country", agencies[code][0]));
-          setOptions(get("agency"), [all, ...codes]);
-        }
-        renderResults();
-      };
-
-      renderResults();
-    }
-
-    // 7. 기관별 목록과 문서 표시
-    function documentMatches(doc) {
-      if (!matches("country", agencies[doc.agency][0]) || !matches("agency", doc.agency)) {
-        return false;
+        const content = document.createElement("span");
+        content.textContent = text.slice(divider + 3);
+        line.replaceChildren(label, content);
       }
 
-      if (activeRole === 0) {
-        const bureau = Object.keys(bureaus).find(name => bureaus[name].includes(doc.department));
-        return matches("bureau", bureau) && matches("department", doc.department);
-      }
-
-      if (activeRole === 1) return Boolean(doc.kins) && matches("kins", doc.kins);
-
-      const topic = get("kinac").value;
-      return Boolean(doc.kinac) && (topic === all || doc.kinac.split("/").includes(topic));
-    }
-
-    function currentEntries() {
-      if (activeRole === 3) {
-        return cases
-          .filter(c => matches("country", agencies[c.agency][0]) && matches("agency", c.agency))
-          .flatMap(c => c.events.map(event => ({
-            date: event[0], title: event[2], group: c.company,
-            agency: c.agency, caseInfo: c, event
-          })));
-      }
-
-      return documents.filter(documentMatches).map(doc => ({
-        date: doc.date,
-        title: doc.title,
-        group: [doc.department, doc.kins, doc.kinac][activeRole],
-        agency: doc.agency,
-        doc
-      }));
-    }
-
-    function documentCard(entry) {
-      const card = element("article");
-      const source = agencies[entry.agency];
-
-      card.append(
-        element("div", [entry.date, source[0], entry.agency, entry.group].join(" · "), "meta"),
-        element("h3", entry.title)
+      const metadata = workspace.querySelectorAll(
+        "#results > article > .meta"
       );
 
-      if (entry.doc) {
-        const doc = entry.doc;
-        card.append(element("p", doc.summary));
-        const box = detailsBox("예시 원문 보기");
-        box.append(
-          element("blockquote", doc.original),
-          element("p", "시연을 위해 작성한 모의 원문입니다.", "note"),
-          officialLink(source[3], source[1] + " 공식 홈페이지")
-        );
-        card.append(box);
-      } else {
-        const c = entry.caseInfo;
-        card.append(
-          element("p", c.subject),
-          element("p", entry.event[1] + " · " + entry.event[3])
-        );
+      for (const item of metadata) {
+        if (item.querySelector(".doc-date")) continue;
 
-        const box = detailsBox("이 사례의 전체 경과 보기");
-        const timeline = element("ol");
-        for (const [date, actor, name, content] of c.events) {
-          const item = element("li");
-          item.append(element("strong", date + " · " + actor + " · " + name), element("p", content));
-          timeline.append(item);
-        }
-        box.append(timeline, officialLink(source[3], entry.agency + " 공식 홈페이지"));
-        card.append(box);
-      }
-      return card;
-    }
+        const text = item.textContent;
+        const divider = text.indexOf(" · ");
+        if (divider < 0) continue;
 
-    function renderResults() {
-      const day = get("day").value;
-      const period = get("period").value;
-      const entries = currentEntries().sort((a, b) => b.date.localeCompare(a.date));
-      const results = get("results");
-      const briefing = element("aside", undefined, "briefing");
+        const date = document.createElement("time");
+        date.className = "doc-date";
+        date.dateTime = text.slice(0, divider);
+        date.textContent = date.dateTime;
 
-      briefing.append(element("strong", "조회 기준일의 주요 자료"));
-      for (const [key, name] of [["일간", "오늘"], ["주간", "이번 주"]]) {
-        const hit = entries.find(entry => inPeriod(entry.date, key, day));
-        briefing.append(element("p", name + " · " +
-          (hit ? hit.title + " (" + hit.group + ")" : "해당하는 예시 자료 없음")));
+        item.replaceChildren(date, document.createTextNode(text.slice(divider + 3)));
       }
 
-      const visible = entries.filter(entry => inPeriod(entry.date, period, day));
-      const title = activeRole === 3 ? "사업자 대응 이력" : "해외 규제자료";
-
-      results.replaceChildren(briefing, element("h3", title + " · " + visible.length + "건"));
-      if (visible.length === 0) {
-        results.append(element("p", "선택한 조건에 해당하는 예시가 없습니다. 기간 또는 기관 범위를 넓혀보세요.", "panel"));
-      } else {
-        for (const entry of visible) results.append(documentCard(entry));
+      const designSelect = document.getElementById("design");
+      if (designSelect) {
+        const filters = designSelect.closest(".filters");
+        const guide = filters && filters.nextElementSibling;
+        if (guide) guide.classList.add("guide-layout");
       }
     }
 
-    // 8. 신규 사업자 화면
-    function showBusinessGuide(workspace) {
-      const filters = element("section", undefined, "panel filters");
-      filters.append(
-        dropdown("design", "관심 노형", Object.keys(designs)),
-        dropdown("stage", "사업 단계", Object.keys(stages))
-      );
+    formatWorkspace();
 
-      const guide = element("div");
-      workspace.append(filters, guide);
-
-      function updateGuide() {
-        const design = get("design").value;
-        const stage = get("stage").value;
-        const [heading, advice, deliverable] = stages[stage];
-
-        const first = element("section", undefined, "panel");
-        first.append(
-          element("small", design + " / " + stage, "meta"),
-          element("h3", heading),
-          element("p", designs[design]),
-          element("p", advice),
-          element("p", "첫 협의에 가져갈 자료 예시 · " + deliverable, "briefing"),
-          element("p", "SMR은 규모·모듈화, AR은 기술 특성에 따른 분류여서 한 설계가 두 범주에 해당할 수 있습니다.", "note")
-        );
-
-        const legal = element("section", undefined, "panel");
-        legal.append(
-          element("h3", "검토할 법령"),
-          element("p", "국내 사업 준비를 위한 출발점입니다. 적용 조항과 시행일은 사업 조건에 맞춰 확인하세요.")
-        );
-
-        const lawNames = [
-          "원자력안전법",
-          "원자력안전법 시행령",
-          "원자력안전법 시행규칙",
-          "원자력시설 등의 방호 및 방사능 방재 대책법",
-          "대외무역법"
-        ];
-
-        const lawList = element("ul");
-        for (const name of lawNames) {
-          const item = element("li");
-          item.append(officialLink("https://www.law.go.kr/법령/" + encodeURIComponent(name), name));
-          lawList.append(item);
-        }
-        legal.append(lawList, officialLink("https://www.law.go.kr/", "국가법령정보센터 · 관련 고시 검색"));
-
-        const inquiry = element("section", undefined, "panel");
-        inquiry.append(element("h3", "어느 기관에 무엇을 문의할까?"));
-
-        for (const [name, responsibility, url] of contacts) {
-          const box = detailsBox(name + " · " + responsibility);
-          box.append(
-            element("p", "문의 예시　" + design + " 사업의 " + stage +
-              " 단계입니다. " + responsibility + " 관련 공식 창구와 사전 준비자료를 안내받고 싶습니다."),
-            element("p", "담당자명·전화·이메일　공식 확인 전", "note"),
-            officialLink(url, name + " 홈페이지")
-          );
-          inquiry.append(box);
-        }
-
-        guide.replaceChildren(first, legal, inquiry);
-      }
-
-      filters.onchange = updateGuide;
-      updateGuide();
-    }
-
-    // 9. 첫 화면 시작
-    roles.forEach(([type, name], index) => {
-      const button = element("button");
-      button.type = "button";
-      button.append(element("small", type), element("strong", name));
-      button.onclick = () => openRole(index);
-      get("role-list").append(button);
-    });
-
-    openRole(0);
-  </script>
-</body>
-</html>
+    const observer = new MutationObserver(formatWorkspace);
+    observer.observe(workspace, { childList: true, subtree: true });
+  });
+</script>
